@@ -1,10 +1,21 @@
 # Suppli · Backend API
 
-**Suppli** es una plataforma web de gestión de proveedores para hostelería, desarrollada como Trabajo de Fin de Grado del ciclo de **Desarrollo de Aplicaciones Web (DAW)**.
+**Suppli** es una plataforma web de gestión de proveedores para hostelería, desarrollada como Proyecto Intermodular del ciclo de **Desarrollo de Aplicaciones Web (DAW)**.
 
 El objetivo es quitarle al encargado el papel de cuello de botella en las compras. Cualquier trabajador autorizado del local puede ver qué proveedor suministra cada producto, consultar sus días de reparto y lanzar pedidos sin supervisión constante. Así se sustituyen las libretas, las llamadas y los mensajes sueltos de WhatsApp por un registro digital, centralizado y auditable.
 
-> **Estado actual:** este repositorio contiene **el backend (API REST)** y los **diagramas** del proyecto. El frontend en React está en su propio repositorio: [Suppli-TFG-FRONTEND](https://github.com/JorgeSanchezGallego/Suppli-TFG-FRONTEND).
+> **Estado actual:** este repositorio contiene **el backend (API REST)**, los **diagramas** y la **memoria** del proyecto. El frontend en React está en su propio repositorio: [Suppli-TFG-FRONTEND](https://github.com/JorgeSanchezGallego/Suppli-TFG-FRONTEND).
+
+## Demo
+
+La aplicación está desplegada:
+
+| | URL |
+|---|---|
+| Aplicación (Vercel) | https://suppli-app.vercel.app |
+| API (Render) | https://suppli-tfg-backend.onrender.com/api |
+
+> La API está en el plan gratuito de Render, que se suspende tras unos 15 minutos sin uso. La primera petición después de ese tiempo puede tardar entre 30 y 60 segundos; las siguientes van normales. La raíz `/` responde `Route not found` a propósito: todas las rutas están bajo `/api`.
 
 ---
 
@@ -30,6 +41,7 @@ El proyecto completo sigue la arquitectura **MERN** (MongoDB, Express, React, No
 backend-api/
 ├── Diagramas/            # Diagramas de clases, casos de uso, estados, secuencia y Gantt
 ├── Insomnia-pruebas/     # Colección de Insomnia y capturas de las pruebas de cada endpoint
+├── Memoria/              # Memoria del Proyecto Intermodular en PDF
 ├── src/
 │   ├── config/           # Conexión a MongoDB (db.js) y Cloudinary (cloudinary.js)
 │   ├── controllers/      # Lógica de cada recurso (usuarios, productos, pedidos, bares, proveedores)
@@ -41,7 +53,7 @@ backend-api/
 │   └── utils/            # Generación/verificación de tokens y utilidades de Cloudinary
 ├── index.js              # Punto de entrada del servidor
 ├── .env.example          # Plantilla de variables de entorno
-└── package.json
+└── package.json          # Incluye un "overrides" de cloudinary (ver Despliegue en Render)
 ```
 
 ---
@@ -130,6 +142,21 @@ Servidor corriendo en: http://localhost:3000
 Conexión a Cloudinary exitosa
 Conectado con éxito a la BBDD 🟢
 ```
+
+### Despliegue en Render
+
+La API está desplegada en Render (plan gratuito) desde la rama `main`, y cada cambio que se sube a esa rama se vuelve a desplegar solo. Para desplegarla en otra cuenta:
+
+1. **MongoDB Atlas → Network Access:** permitir el acceso desde `0.0.0.0/0`. Render no tiene una IP fija en el plan gratuito, así que sin esto la API no puede conectar con la base de datos.
+2. En Render, **New → Web Service** e importar este repositorio:
+   - **Build Command:** `npm install`
+   - **Start Command:** `npm start`
+3. En **Environment**, añadir `DB_URL`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY` y `CLOUDINARY_API_SECRET` con los mismos valores del `.env`. `PORT` no hay que ponerla: la asigna Render y el servidor ya la lee.
+4. Para comprobar que funciona, abrir `https://<tu-servicio>.onrender.com/api/productos`: tiene que responder «No autorizado», porque la ruta pide sesión. En los logs de Render tiene que aparecer «Conectado con éxito a la BBDD 🟢».
+
+> **Sobre el `overrides` del `package.json`.** `multer-storage-cloudinary` declara compatibilidad solo con `cloudinary` 1.x, mientras que el proyecto usa la 2.x. En una instalación limpia, como la de Render, `npm install` se detiene por ese conflicto. El `overrides` hace que esa librería use la misma `cloudinary` del proyecto, con la que la subida de fotos funciona correctamente. No hay que quitarlo.
+
+> **CORS:** ahora mismo la API acepta peticiones de cualquier origen (`cors()`). Como mejora pendiente, en producción conviene limitarlo al dominio del frontend.
 
 ### Datos de prueba (seed)
 
@@ -421,6 +448,12 @@ Son la versión 3, actualizada con el estado final del proyecto: varios encargad
 
 ---
 
+## Memoria
+
+La carpeta [`Memoria/`](Memoria) contiene la [memoria del Proyecto Intermodular](Memoria/Memoria_Suppli.pdf) en PDF: análisis del sector y propuesta empresarial, requisitos, diseño, plan de trabajo y presupuesto, desarrollo, despliegue, manual de usuario y referencias.
+
+---
+
 ## Próximos pasos
 
 - [x] Frontend en **React** ([Suppli-TFG-FRONTEND](https://github.com/JorgeSanchezGallego/Suppli-TFG-FRONTEND)):
@@ -433,11 +466,13 @@ Son la versión 3, actualizada con el estado final del proyecto: varios encargad
 - [x] CRUD completo de **proveedores** desde la API
 - [x] Gestión del **estado** de los pedidos (`pendiente` → `entregado`)
 - [x] Seed con los **proveedores y productos reales** de los locales
+- [x] **Despliegue** de la API en Render y del frontend en Vercel
+- [ ] Limitar CORS al dominio del frontend en producción
 - [ ] Más adelante: gestión de propinas y solicitud de días libres para el personal
 
 ---
 
 ## Autor
 
-**Jorge Sánchez Gallego**: TFG del ciclo de Desarrollo de Aplicaciones Web
+**Jorge Sánchez Gallego**: Proyecto Intermodular del ciclo de Desarrollo de Aplicaciones Web
 Tutor: José Manuel Villar Ferradal
