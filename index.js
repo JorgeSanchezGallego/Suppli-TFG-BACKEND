@@ -15,8 +15,25 @@ const proveedoresRoutes = require('./src/routes/proveedores.routes');
 
 
 
+/**
+ * Orígenes desde los que el navegador puede llamar a la API: el frontend desplegado en Vercel
+ * y los servidores locales de Vite. Se pueden sustituir con la variable `CORS_ORIGINS`
+ * (lista separada por comas). Las peticiones sin cabecera `Origin` (Insomnia, curl,
+ * otros servidores) no pasan por CORS y se siguen aceptando.
+ */
+const ORIGENES_POR_DEFECTO = [
+    'https://suppli-app.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:4173'
+];
+const origenesPermitidos = process.env.CORS_ORIGINS
+    ? process.env.CORS_ORIGINS.split(',').map((origen) => origen.trim()).filter(Boolean)
+    : ORIGENES_POR_DEFECTO;
+
 app.use(express.json());
-app.use(cors());
+app.use(cors({
+    origin: (origen, callback) => callback(null, !origen || origenesPermitidos.includes(origen))
+}));
 
 connectDB();
 conectarCloudinary();

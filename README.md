@@ -105,6 +105,7 @@ Crea un archivo `.env` en la raíz del proyecto con las siguientes variables:
 | `CLOUDINARY_CLOUD_NAME` | Sí | Nombre de tu *cloud* en Cloudinary. |
 | `CLOUDINARY_API_KEY` | Sí | API Key de Cloudinary. |
 | `CLOUDINARY_API_SECRET` | Sí | API Secret de Cloudinary. |
+| `CORS_ORIGINS` | No | Orígenes desde los que el navegador puede llamar a la API, separados por comas. Por defecto, el frontend de Vercel y `localhost:5173` y `localhost:4173`. |
 
 Ejemplo (`.env.example`):
 
@@ -156,7 +157,7 @@ La API está desplegada en Render (plan gratuito) desde la rama `main`, y cada c
 
 > **Sobre el `overrides` del `package.json`.** `multer-storage-cloudinary` declara compatibilidad solo con `cloudinary` 1.x, mientras que el proyecto usa la 2.x. En una instalación limpia, como la de Render, `npm install` se detiene por ese conflicto. El `overrides` hace que esa librería use la misma `cloudinary` del proyecto, con la que la subida de fotos funciona correctamente. No hay que quitarlo.
 
-> **CORS:** ahora mismo la API acepta peticiones de cualquier origen (`cors()`). Como mejora pendiente, en producción conviene limitarlo al dominio del frontend.
+> **CORS:** el navegador solo puede llamar a la API desde los orígenes permitidos: `https://suppli-app.vercel.app` y los servidores locales de Vite (`http://localhost:5173` y `http://localhost:4173`). Para cambiar la lista sin tocar el código, define `CORS_ORIGINS` con los orígenes separados por comas (por ejemplo, si despliegas el frontend en otro dominio). Las peticiones que no vienen de un navegador, como las de Insomnia o curl, no usan CORS y siguen funcionando.
 
 ### Datos de prueba (seed)
 
@@ -171,7 +172,7 @@ Para cargar los datos:
 npm run seed
 ```
 
-> ⚠️ El seed **vacía** las colecciones de usuarios, bares, proveedores, productos y pedidos de la base de datos indicada en `DB_URL` antes de insertar los datos. Todo lo que se haya creado desde la app (usuarios, locales, pedidos…) se pierde.
+> ⚠️ El seed **vacía** las colecciones de usuarios, bares, proveedores, productos y pedidos de la base de datos indicada en `DB_URL` antes de insertar los datos. Todo lo que se haya creado desde la app (usuarios, locales, pedidos…) se pierde. **No lo ejecutes nunca sobre la base de datos de producción.**
 
 > Si tienes una base de datos creada antes de que los bares admitieran varios encargados (campo `encargado` en lugar de `encargados`), puedes convertirla sin perder datos con `npm run migrar:encargados` ([`src/seeds/migrarEncargados.js`](src/seeds/migrarEncargados.js)).
 
@@ -181,10 +182,10 @@ Los datos están en [`src/data/`](src/data) y el script en [`src/seeds/seed.js`]
 
   | Proveedor | Contacto | Reparto | Productos |
   |---|---|---|---|
-  | Cafés Tavira | Alex | martes y viernes | 8 (cafetería) |
-  | Exclusivas Ramírez | Manolo Tajuelo | lunes a sábado | 15 (refrescos, cervezas, vinos y alimentación) |
-  | Comercial Tabarca | Esther | lunes a viernes | 3 (aguas y tónica) |
-  | Distribuciones Guillén | Jony | lunes a viernes | 8 (vinos, licores y jamón) |
+  | Cafés Tavira | Sergio Molina | martes y viernes | 8 (cafetería) |
+  | Exclusivas Ramírez | Javier Ortiz | lunes a sábado | 15 (refrescos, cervezas, vinos y alimentación) |
+  | Comercial Tabarca | Marta Ruiz | lunes a viernes | 3 (aguas y tónica) |
+  | Distribuciones Guillén | Iván Castro | lunes a viernes | 8 (vinos, licores y jamón) |
 
 - **3 bares:** *Kiosko Gómiz*, *Noray* y *Soho Parc*.
 - **Ningún pedido.** El historial empieza vacío; los pedidos se crean desde la app o con `POST /api/pedidos`.
@@ -467,7 +468,7 @@ La carpeta [`Memoria/`](Memoria) contiene la [memoria del Proyecto Intermodular]
 - [x] Gestión del **estado** de los pedidos (`pendiente` → `entregado`)
 - [x] Seed con los **proveedores y productos reales** de los locales
 - [x] **Despliegue** de la API en Render y del frontend en Vercel
-- [ ] Limitar CORS al dominio del frontend en producción
+- [x] CORS limitado al dominio del frontend en producción
 - [ ] Más adelante: gestión de propinas y solicitud de días libres para el personal
 
 ---
